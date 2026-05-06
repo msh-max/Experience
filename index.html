@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mindset Coach</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:          #07070f;
+      --surface:     #0f0f1a;
+      --surface2:    #15152a;
+      --border:      #1c1c32;
+      --purple:      #8b5cf6;
+      --purple-dim:  rgba(139,92,246,0.12);
+      --amber:       #f59e0b;
+      --amber-dim:   rgba(245,158,11,0.12);
+      --text:        #f0f0f5;
+      --dim:         #8888aa;
+      --muted:       #44445a;
+      --green:       #10b981;
+      --red:         #ef4444;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Screens ── */
+    .screen {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    .screen.active { display: flex; }
+
+    /* ── Nav ── */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 48px;
+    }
+    .nav-logo {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .nav-back, .nav-icon {
+      background: none;
+      border: none;
+      color: var(--dim);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 6px 0;
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .nav-back:hover, .nav-icon:hover { color: var(--text); }
+    .nav-icon { font-size: 18px; }
+
+    /* ── Type ── */
+    h1 {
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    h2 {
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    p  { color: var(--dim); font-size: 15px; line-height: 1.7; }
+    .label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .hint { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+    /* ── Inputs ── */
+    textarea, input[type="text"], input[type="password"] {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.6;
+      padding: 14px 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: vertical;
+    }
+    textarea:focus, input[type="text"]:focus, input[type="password"]:focus {
+      border-color: var(--purple);
+    }
+    textarea { min-height: 110px; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.18s;
+      width: 100%;
+    }
+    .btn-primary { background: var(--purple); color: #fff; }
+    .btn-primary:hover { background: #7c3aed; transform: translateY(-1px); }
+    .btn-amber   { background: var(--amber); color: #000; }
+    .btn-amber:hover   { background: #d97706; transform: translateY(-1px); }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--dim);
+    }
+    .btn-ghost:hover  { border-color: var(--dim); color: var(--text); }
+    .btn-danger {
+      background: transparent;
+      border: 1px solid var(--red);
+      color: var(--red);
+    }
+    .btn-danger:hover { background: rgba(239,68,68,0.08); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+
+    /* ── Mode cards (home) ── */
+    .mode-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+    .mode-card:hover           { border-color: var(--purple); background: var(--surface2); transform: translateY(-2px); }
+    .mode-card.amber:hover     { border-color: var(--amber); }
+    .mode-icon  { font-size: 30px; margin-bottom: 14px; display: block; }
+    .mode-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .mode-desc  { font-size: 14px; color: var(--dim); line-height: 1.6; margin: 0; }
+    .mode-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 100px;
+      margin-bottom: 12px;
+    }
+    .badge-purple { background: var(--purple-dim); color: var(--purple); }
+    .badge-amber  { background: var(--amber-dim);  color: var(--amber);  }
+
+    /* ── Progress bar ── */
+    .progress-wrap { margin-bottom: 28px; }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .progress-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--purple);
+      border-radius: 100px;
+      transition: width 0.35s ease;
+    }
+    .progress-fill.amber { background: var(--amber); }
+
+    /* ── Step dots ── */
+    .step-dots { display: flex; gap: 6px; margin-bottom: 28px; }
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: all 0.3s;
+    }
+    .dot.active  { background: var(--purple); width: 22px; border-radius: 3px; }
+    .dot.done    { background: var(--purple); }
+    .dot.a-active { background: var(--amber);  width: 22px; border-radius: 3px; }
+    .dot.a-done   { background: var(--amber); }
+
+    /* ── Score ring ── */
+    .score-wrap { text-align: center; margin: 28px 0; }
+    .score-ring { position: relative; width: 140px; height: 140px; margin: 0 auto 14px; }
+    .score-ring svg { transform: rotate(-90deg); }
+    .score-number {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 36px; font-weight: 700;
+    }
+    .score-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── Result cards ── */
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 12px;
+    }
+    .result-card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .rdot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .rdot-green  { background: var(--green); }
+    .rdot-red    { background: var(--red); }
+    .result-item {
+      font-size: 14px;
+      color: var(--dim);
+      line-height: 1.65;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .result-item:last-child { border: none; padding-bottom: 0; }
+
+    /* ── Action box ── */
+    .action-box {
+      background: var(--purple-dim);
+      border: 1px solid rgba(139,92,246,0.22);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .action-box.amber {
+      background: var(--amber-dim);
+      border-color: rgba(245,158,11,0.22);
+    }
+    .action-text { color: var(--text); font-size: 15px; line-height: 1.65; }
+
+    /* ── Premortem question ── */
+    .pm-question {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text);
+      margin-bottom: 24px;
+    }
+
+    /* ── Reflection summary ── */
+    .reflection {
+      border-left: 2px solid var(--amber);
+      padding-left: 16px;
+      margin-bottom: 22px;
+    }
+    .reflection-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+    .reflection-text { font-size: 14px; color: var(--dim); line-height: 1.7; }
+
+    /* ── Profile view ── */
+    .profile-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .profile-row:last-child { border: none; }
+    .profile-row-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .profile-row-val   { font-size: 14px; color: var(--dim); line-height: 1.6; }
+
+    /* ── History items ── */
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .history-item:hover { border-color: var(--muted); }
+    .history-date { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .history-type { font-size: 14px; font-weight: 600; color: var(--dim); }
+
+    /* ── Misc ── */
+    .divider { height: 1px; background: var(--border); margin: 24px 0; }
+    .spacer  { flex: 1; }
+    .mt-8   { margin-top:  8px; }
+    .mt-16  { margin-top: 16px; }
+    .mt-24  { margin-top: 24px; }
+    .mt-32  { margin-top: 32px; }
+    .mb-8   { margin-bottom:  8px; }
+    .mb-16  { margin-bottom: 16px; }
+    .mb-24  { margin-bottom: 24px; }
+    .mb-32  { margin-bottom: 32px; }
+
+    /* ── Alerts ── */
+    .alert {
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    .alert-warn  { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.25); color: var(--amber); }
+    .alert-error { background: rgba(239,68,68,0.1);  border: 1px solid rgba(239,68,68,0.25);  color: var(--red);   }
+    .alert-ok    { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); color: var(--green); }
+    .alert a, .alert button.link {
+      color: inherit; text-decoration: underline;
+      background: none; border: none; cursor: pointer; font-size: 14px;
+    }
+
+    /* ── Loading ── */
+    .loading-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--purple);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Fade in ── */
+    .fade { animation: fadeUp 0.35s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Two-button row ── */
+    .btn-row { display: flex; gap: 12px; margin-top: 24px; }
+    .btn-row .btn-ghost { width: 84px; flex-shrink: 0; }
+    .btn-row .grow { flex: 1; }
+
+    @media (max-width: 480px) {
+      .screen { padding: 24px 16px 48px; }
+      h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ HOME ══ -->
+<div id="s-home" class="screen active">
+  <div class="nav">
+    <span class="nav-logo">Mindset Coach</span>
+    <button class="nav-icon" onclick="go('s-settings')" title="Settings">⚙</button>
+  </div>
+
+  <h1>Train your<br>best mind.</h1>
+  <p class="mb-32">Two tools — one confronts who you are vs. who you claim to be. The other makes you fearless by rehearsing loss.</p>
+
+  <button class="mode-card" onclick="startBestSelf()">
+    <span class="mode-badge badge-purple">AI · Groq</span>
+    <div class="mode-icon">🧭</div>
+    <div class="mode-title">Best Self Gap Analyzer</div>
+    <p class="mode-desc">Describe your day. Get an honest breakdown of where you aligned with your best self — and where you drifted — with one concrete action to close the gap.</p>
+  </button>
+
+  <button class="mode-card amber" onclick="startPreMortem()">
+    <span class="mode-badge badge-amber">Stoic Practice</span>
+    <div class="mode-icon">🔥</div>
+    <div class="mode-title">Adversity Pre-Mortem</div>
+    <p class="mode-desc">Mentally rehearse losing what matters most. Walk away grateful for what you have and fearless about what you're chasing.</p>
+  </button>
+
+  <div class="divider"></div>
+  <button class="btn btn-ghost" onclick="go('s-history')">View Past Sessions</button>
+</div>
+
+<!-- ═══════════════════════════════════════ SETTINGS ══ -->
+<div id="s-settings" class="screen">
+  <div class="nav">
+    <button class="nav-back" onclick="go('s-home')">← Back</button>
+    <span class="nav-logo">Settings</span>
+    <div style="width:60px"></div>
+  </div>
+
+  <h2 class="mb-8">Groq API Key</h2>
+  <p class="mb-16">Stored only in your browser's localStorage. Never sent anywhere except Groq.</p>
+  <div class="label">Your Key</div>
+  <input type="password" id="inp-key" placeholder="gsk_..." autocomplete="off" />
+  <p class="hint">Free key at <strong>console.groq.com</strong> → API Keys</p>
+  <div id="key-status" style="display:none" class="alert alert-ok mt-8">✓ Key saved.</div>
+  <button class="btn btn-primary mt-16" onclick="saveKey()">Save Key</button>
+
+  <div class="divider"></div>
+
+  <h2 class="mb-8">Your Best Self Profile</h2>
+  <p class="mb-16">Built once during setup — the AI uses this to analyze your day.</p>
+  <div id="profile-display"></div>
+  <div id="profile-actions" class="mt-16"></div>
+</div>
+
+<!-- ═══════════════════════════════════════ SETUP (best self) ══ -->
+<div id="s-setup" class="screen">
+  <div class="nav">
+    <button class="nav-back" onclick="go('s-home')">← Back</button>
+    <span class="nav-logo">Build Your Profile</span>
+    <div style="width:60px"></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="setup-label">Step 1 of 8</span>
+      <span id="setup-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="setup-bar"></div></div>
+  </div>
+  <div id="setup-body" class="fade"></div>
+  <div class="spacer"></div>
+  <div class="btn-row">
+    <button class="btn btn-ghost" id="setup-back" onclick="setupPrev()">Back</button>
+    <button class="btn btn-primary grow" id="setup-next" onclick="setupNext()">Continue →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ CHECK-IN ══ -->
+<div id="s-checkin" class="screen">
+  <div class="nav">
+    <button class="nav-back" onclick="go('s-home')">← Home</button>
+    <span class="nav-logo">Gap Analyzer</span>
+    <div style="width:60px"></div>
+  </div>
+  <div id="checkin-nokey" class="alert alert-warn" style="display:none">
+    ⚠ No API key set. <button class="link" onclick="go('s-settings')">Add it in Settings →</button>
+  </div>
+  <h2 class="mb-8">How did you show up today?</h2>
+  <p class="mb-24">Be honest and specific — describe what happened, how you responded, what you did and didn't do. The more real, the sharper the analysis.</p>
+  <div class="label">Your Day</div>
+  <textarea id="checkin-text" placeholder="Today I..." rows="9"></textarea>
+  <p class="hint">Write at least a few sentences for a meaningful analysis.</p>
+  <div id="checkin-error" class="alert alert-error mt-16" style="display:none"></div>
+  <button class="btn btn-primary mt-24" onclick="analyzeDay()">Analyze My Day →</button>
+</div>
+
+<!-- ═══════════════════════════════════════ GAP RESULT ══ -->
+<div id="s-gap-result" class="screen">
+  <div class="nav">
+    <button class="nav-back" onclick="go('s-home')">← Home</button>
+    <span class="nav-logo">Your Analysis</span>
+    <div style="width:60px"></div>
+  </div>
+  <div id="gap-result-body" class="fade"></div>
+  <button class="btn btn-primary mt-8" onclick="go('s-home')">Done</button>
+</div>
+
+<!-- ═══════════════════════════════════════ LOADING ══ -->
+<div id="s-loading" class="screen">
+  <div class="loading-wrap">
+    <div class="spinner"></div>
+    <p id="loading-msg">Analyzing your day…</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PRE-MORTEM ══ -->
+<div id="s-premortem" class="screen">
+  <div class="nav">
+    <button class="nav-back" onclick="go('s-home')">← Home</button>
+    <span class="nav-logo">Pre-Mortem</span>
+    <div style="width:60px"></div>
+  </div>
+  <div id="pm-body" class="fade"></div>
+</div>
+
+<!-- ═══════════════════════════════════════ PRE-MORTEM RESULT ══ -->
+<div id="s-pm-result" class="screen">
+  <div class="nav">
+    <button class="nav-back" onclick="go('s-home')">← Home</button>
+    <span class="nav-logo">Your Reflection</span>
+    <div style="width:60px"></div>
+  </div>
+  <div id="pm-result-body" class="fade"></div>
+  <button class="btn btn-amber" onclick="go('s-home')">Done</button>
+</div>
+
+<!-- ═══════════════════════════════════════ HISTORY ══ -->
+<div id="s-history" class="screen">
+  <div class="nav">
+    <button class="nav-back" onclick="go('s-home')">← Home</button>
+    <span class="nav-logo">History</span>
+    <div style="width:60px"></div>
+  </div>
+  <h2 class="mb-8">Past Sessions</h2>
+  <p class="mb-24">Everything stored locally in your browser.</p>
+  <div id="history-list"></div>
+</div>
+
+<!-- ═══════════════════════════════════════ SCRIPT ══ -->
+<script>
+/* ─── Storage ─── */
+const LS = {
+  key:     'mc_key',
+  profile: 'mc_profile',
+  history: 'mc_history',
+};
+const getKey     = () => localStorage.getItem(LS.key) || '';
+const getProfile = () => JSON.parse(localStorage.getItem(LS.profile) || 'null');
+const getHistory = () => JSON.parse(localStorage.getItem(LS.history) || '[]');
+const pushHistory = (s) => {
+  const h = getHistory();
+  h.unshift(s);
+  localStorage.setItem(LS.history, JSON.stringify(h));
+};
+
+/* ─── Navigation ─── */
+function go(id) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+  if (id === 's-settings') renderSettings();
+  if (id === 's-history')  renderHistory();
+  if (id === 's-checkin')  initCheckin();
+}
+
+/* ─── Settings ─── */
+function saveKey() {
+  const val = document.getElementById('inp-key').value.trim();
+  if (!val) return;
+  localStorage.setItem(LS.key, val);
+  document.getElementById('inp-key').value = '';
+  document.getElementById('inp-key').placeholder = '(key saved — paste new to update)';
+  flash('key-status', 'alert-ok', '✓ Key saved.');
+}
+
+function renderSettings() {
+  if (getKey()) document.getElementById('inp-key').placeholder = '(key saved — paste new to update)';
+
+  const profile = getProfile();
+  const disp = document.getElementById('profile-display');
+  const acts = document.getElementById('profile-actions');
+
+  if (profile) {
+    disp.innerHTML = SETUP_QS.map(q => `
+      <div class="profile-row">
+        <div class="profile-row-label">${q.label}</div>
+        <div class="profile-row-val">${profile[q.id] || '—'}</div>
+      </div>`).join('');
+    acts.innerHTML = `<button class="btn btn-danger" onclick="resetProfile()">Reset Profile & Redo Setup</button>`;
+  } else {
+    disp.innerHTML = `<p>No profile yet. Start the Gap Analyzer to build one.</p>`;
+    acts.innerHTML = '';
+  }
+}
+
+function resetProfile() {
+  if (!confirm('Delete your Best Self profile and start over?')) return;
+  localStorage.removeItem(LS.profile);
+  renderSettings();
+}
+
+function flash(id, cls, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = `alert ${cls}`;
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   BEST SELF SETUP
+───────────────────────────────────────────────────────────── */
+const SETUP_QS = [
+  { id:'identity',  label:'Best Self Identity',
+    q:'In one sentence — who is the best version of you?',
+    ph:'The best version of me is someone who…',
+    hint:'Think about who you are when you\'re at your absolute peak.' },
+  { id:'values',    label:'Core Values',
+    q:'What are your 3 core values?',
+    ph:'e.g. courage, presence, honesty',
+    hint:'Separate with commas. These are the principles your best self lives by.' },
+  { id:'morning',   label:'Morning Standard',
+    q:'What does your best self do in the first hour of the day?',
+    ph:'My best self starts the day by…',
+    hint:'How you start sets the tone for everything that follows.' },
+  { id:'challenges',label:'Response to Challenges',
+    q:'When facing a hard challenge, how does your best self respond?',
+    ph:'When things get hard, my best self…',
+    hint:'Think of a moment you handled difficulty exactly right.' },
+  { id:'habits',    label:'Defining Habits',
+    q:'What habits or behaviors define your best self?',
+    ph:'My best self consistently…',
+    hint:'Daily actions that show up regardless of mood.' },
+  { id:'refuses',   label:'Non-Tolerances',
+    q:'What does your best self absolutely NOT tolerate in yourself?',
+    ph:'My best self never allows…',
+    hint:'Your non-negotiables. The lines you don\'t cross.' },
+  { id:'relationships', label:'Relationship Standard',
+    q:'How does your best self treat the people around you?',
+    ph:'With the people I care about, my best self…',
+    hint:'Think presence, patience, honesty, care.' },
+  { id:'feeling',   label:'Internal State',
+    q:'What does your best self feel like from the inside?',
+    ph:'My best self feels…',
+    hint:'Not how you look to others — your internal state.' },
+];
+
+let setupStep = 0;
+let setupData = {};
+
+function startBestSelf() {
+  if (!getProfile()) {
+    setupStep = 0;
+    setupData = {};
+    go('s-setup');
+    renderSetupStep();
+  } else {
+    go('s-checkin');
+  }
+}
+
+function renderSetupStep() {
+  const total = SETUP_QS.length;
+  const q     = SETUP_QS[setupStep];
+  const pct   = Math.round((setupStep / total) * 100);
+
+  document.getElementById('setup-label').textContent = `Step ${setupStep + 1} of ${total}`;
+  document.getElementById('setup-pct').textContent   = `${pct}%`;
+  document.getElementById('setup-bar').style.width   = `${pct}%`;
+  document.getElementById('setup-back').style.visibility = setupStep === 0 ? 'hidden' : 'visible';
+  document.getElementById('setup-next').textContent  = setupStep === total - 1 ? 'Finish →' : 'Continue →';
+
+  const body = document.getElementById('setup-body');
+  body.innerHTML = `
+    <div class="label">Question ${setupStep + 1}</div>
+    <h2 style="margin-bottom:24px">${q.q}</h2>
+    <textarea id="setup-ans" placeholder="${q.ph}" rows="4">${setupData[q.id] || ''}</textarea>
+    <p class="hint">${q.hint}</p>`;
+  body.classList.remove('fade');
+  void body.offsetWidth;
+  body.classList.add('fade');
+  setTimeout(() => document.getElementById('setup-ans')?.focus(), 80);
+}
+
+function setupNext() {
+  const val = document.getElementById('setup-ans')?.value?.trim();
+  if (!val || val.length < 3) { shake('setup-ans'); return; }
+  setupData[SETUP_QS[setupStep].id] = val;
+  if (setupStep < SETUP_QS.length - 1) {
+    setupStep++;
+    renderSetupStep();
+  } else {
+    localStorage.setItem(LS.profile, JSON.stringify(setupData));
+    go('s-checkin');
+  }
+}
+
+function setupPrev() {
+  const val = document.getElementById('setup-ans')?.value?.trim();
+  if (val) setupData[SETUP_QS[setupStep].id] = val;
+  if (setupStep > 0) { setupStep--; renderSetupStep(); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   CHECK-IN + GROQ ANALYSIS
+───────────────────────────────────────────────────────────── */
+function initCheckin() {
+  document.getElementById('checkin-nokey').style.display = getKey() ? 'none' : 'block';
+  document.getElementById('checkin-error').style.display = 'none';
+  document.getElementById('checkin-text').value = '';
+}
+
+async function analyzeDay() {
+  const text = document.getElementById('checkin-text').value.trim();
+  if (text.length < 40) { shake('checkin-text'); return; }
+
+  const apiKey = getKey();
+  if (!apiKey) { go('s-settings'); return; }
+
+  const profile = getProfile();
+  const profileBlock = SETUP_QS.map(q => `${q.label}: ${profile[q.id]}`).join('\n');
+
+  const system = `You are a direct, honest mindset coach. You give specific, personalised feedback — never generic advice.
+
+This person's Best Self Profile:
+${profileBlock}
+
+Analyse their day entry against this specific profile. Reference their actual answers, not generic statements.
+
+Return ONLY valid JSON with no markdown fences:
+{
+  "score": <integer 0-100>,
+  "score_label": "<one of: Exceptional | Strong | Mixed | Drifted | Off-Track>",
+  "aligned": ["<specific 1>", "<specific 2>"],
+  "drifted": ["<specific 1>", "<specific 2>"],
+  "action": "<one concrete, specific action for tomorrow tied directly to the gap>"
+}
+
+Score guide: 90-100 Exceptional · 70-89 Strong · 40-69 Mixed · 20-39 Drifted · 0-19 Off-Track.
+Be honest. If it was a poor day say so and explain why in terms of their profile.`;
+
+  document.getElementById('loading-msg').textContent = 'Analysing your day against your best self…';
+  go('s-loading');
+
+  try {
+    const raw  = await callGroq(apiKey, [
+      { role: 'system', content: system },
+      { role: 'user',   content: `Here is how I showed up today:\n\n${text}` },
+    ]);
+
+    let data;
+    try { data = JSON.parse(raw); }
+    catch {
+      const m = raw.match(/\{[\s\S]*\}/);
+      if (m) data = JSON.parse(m[0]);
+      else throw new Error('Could not parse AI response. Try again.');
+    }
+
+    pushHistory({ type:'gap', date: new Date().toISOString(), day: text, result: data });
+    renderGapResult(data);
+    go('s-gap-result');
+
+  } catch (err) {
+    go('s-checkin');
+    const el = document.getElementById('checkin-error');
+    el.textContent = `Error: ${err.message}`;
+    el.style.display = 'block';
+  }
+}
+
+function renderGapResult(data) {
+  const score = data.score ?? 0;
+  const color = score >= 70 ? 'var(--green)' : score >= 40 ? 'var(--amber)' : 'var(--red)';
+  const C = 2 * Math.PI * 54;
+  const offset = C - (score / 100) * C;
+
+  const alignedHtml = (data.aligned || []).map(a => `<div class="result-item">${a}</div>`).join('') || '<div class="result-item">No clear alignment found.</div>';
+  const driftedHtml = (data.drifted || []).map(d => `<div class="result-item">${d}</div>`).join('') || '<div class="result-item">No significant drift detected.</div>';
+
+  document.getElementById('gap-result-body').innerHTML = `
+    <div class="score-wrap">
+      <div class="score-ring">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="54" fill="none" stroke="var(--border)" stroke-width="10"/>
+          <circle cx="70" cy="70" r="54" fill="none" stroke="${color}" stroke-width="10"
+            stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
+            stroke-linecap="round"/>
+        </svg>
+        <div class="score-number">${score}</div>
+      </div>
+      <div class="score-tag">${data.score_label || 'Alignment Score'}</div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-card-head"><div class="rdot rdot-green"></div><h3>Where You Aligned</h3></div>
+      ${alignedHtml}
+    </div>
+
+    <div class="result-card">
+      <div class="result-card-head"><div class="rdot rdot-red"></div><h3>Where You Drifted</h3></div>
+      ${driftedHtml}
+    </div>
+
+    <div class="action-box mt-16 mb-24">
+      <div class="label" style="color:var(--purple);margin-bottom:8px">Tomorrow's Action</div>
+      <div class="action-text">${data.action}</div>
+    </div>`;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   GROQ API CALL
+───────────────────────────────────────────────────────────── */
+async function callGroq(apiKey, messages) {
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${apiKey}`,
+      'Content-Type':  'application/json',
+    },
+    body: JSON.stringify({
+      model:       'llama-3.3-70b-versatile',
+      messages,
+      temperature: 0.6,
+      max_tokens:  900,
+    }),
+  });
+  if (!res.ok) {
+    const e = await res.json().catch(() => ({}));
+    throw new Error(e.error?.message || `Groq error ${res.status}`);
+  }
+  const data = await res.json();
+  return data.choices[0].message.content;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PRE-MORTEM
+───────────────────────────────────────────────────────────── */
+const PM_STEPS = [
+  {
+    q:  (s) => `It's gone. Completely. Imagine your life without <em>"${s}"</em> — right now, today. Describe what that day looks like. How do you feel waking up?`,
+    ph: 'My life without it looks like…',
+  },
+  {
+    q:  (s) => `What were you taking for granted about <em>"${s}"</em>? What did you never fully see or appreciate until it was gone?`,
+    ph: 'I was taking for granted…',
+  },
+  {
+    q:  (s) => `What did you never say, do, or express about <em>"${s}"</em> that you now wish you had?`,
+    ph: 'I wish I had…',
+  },
+  {
+    q:  (s) => `What does losing <em>"${s}"</em> reveal about what truly matters to you? What becomes clear?`,
+    ph: 'Losing it reveals that…',
+  },
+  {
+    q:  (s) => `<em>"${s}"</em> is still here. You haven't lost it yet. Starting today — what is ONE concrete thing you will do differently?`,
+    ph: 'Starting today, I will…',
+  },
+];
+
+const PM_LABELS = [
+  'Life Without It',
+  'What I Took For Granted',
+  'What I Wish I Had Done',
+  'What It Reveals',
+  'My Commitment',
+];
+
+let pmSubject = '';
+let pmStep    = -1;   // -1 = input screen
+let pmAnswers = [];
+
+function startPreMortem() {
+  pmSubject = '';
+  pmStep    = -1;
+  pmAnswers = [];
+  go('s-premortem');
+  renderPM();
+}
+
+function renderPM() {
+  const body = document.getElementById('pm-body');
+
+  if (pmStep === -1) {
+    body.innerHTML = `
+      <div>
+        <div class="step-dots">${PM_STEPS.map(() => `<div class="dot"></div>`).join('')}</div>
+        <h2 class="mb-8">Adversity Pre-Mortem</h2>
+        <p class="mb-24">Name something you deeply want — or something you fear losing. A relationship, your health, your work, a person, your freedom. Make it real.</p>
+        <div class="label">What is it?</div>
+        <input type="text" id="pm-subject-inp" placeholder="e.g. my relationship, my health, my business…" />
+        <p class="hint">Be specific. The more real it feels, the more the exercise changes you.</p>
+        <button class="btn btn-amber mt-24" onclick="pmStart()">Begin →</button>
+      </div>`;
+    body.classList.remove('fade'); void body.offsetWidth; body.classList.add('fade');
+    setTimeout(() => document.getElementById('pm-subject-inp')?.focus(), 80);
+    return;
+  }
+
+  const step   = PM_STEPS[pmStep];
+  const isLast = pmStep === PM_STEPS.length - 1;
+  const pct    = Math.round(((pmStep + 1) / PM_STEPS.length) * 100);
+  const dotsHtml = PM_STEPS.map((_, i) => {
+    let cls = 'dot';
+    if      (i < pmStep)  cls += ' a-done';
+    else if (i === pmStep) cls += ' a-active';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+
+  body.innerHTML = `
+    <div>
+      <div class="step-dots">${dotsHtml}</div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Step ${pmStep + 1} of ${PM_STEPS.length}</span><span>${pct}%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill amber" style="width:${pct}%"></div></div>
+      </div>
+      <div class="pm-question">${step.q(pmSubject)}</div>
+      <textarea id="pm-ans" placeholder="${step.ph}" rows="5">${pmAnswers[pmStep] || ''}</textarea>
+      <p class="hint">Write what's real, not what sounds good. This is for you.</p>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="pmPrev()">Back</button>
+        <button class="btn btn-amber grow" onclick="pmNext()">${isLast ? 'Finish →' : 'Continue →'}</button>
+      </div>
+    </div>`;
+  body.classList.remove('fade'); void body.offsetWidth; body.classList.add('fade');
+  setTimeout(() => document.getElementById('pm-ans')?.focus(), 80);
+}
+
+function pmStart() {
+  const val = document.getElementById('pm-subject-inp')?.value?.trim();
+  if (!val || val.length < 2) { shake('pm-subject-inp'); return; }
+  pmSubject = val;
+  pmStep    = 0;
+  renderPM();
+}
+
+function pmNext() {
+  const val = document.getElementById('pm-ans')?.value?.trim();
+  if (!val || val.length < 8) { shake('pm-ans'); return; }
+  pmAnswers[pmStep] = val;
+  if (pmStep < PM_STEPS.length - 1) {
+    pmStep++;
+    renderPM();
+  } else {
+    pushHistory({ type:'premortem', date: new Date().toISOString(), subject: pmSubject, answers: [...pmAnswers] });
+    renderPMResult(pmSubject, pmAnswers);
+    go('s-pm-result');
+  }
+}
+
+function pmPrev() {
+  const val = document.getElementById('pm-ans')?.value?.trim();
+  if (val) pmAnswers[pmStep] = val;
+  if (pmStep > 0) { pmStep--; renderPM(); }
+  else { pmStep = -1; renderPM(); }
+}
+
+function renderPMResult(subject, answers) {
+  const reflections = PM_STEPS.map((_, i) => `
+    <div class="reflection">
+      <div class="reflection-label">${PM_LABELS[i]}</div>
+      <div class="reflection-text">${answers[i] || ''}</div>
+    </div>`).join('');
+
+  document.getElementById('pm-result-body').innerHTML = `
+    <h2 class="mb-8">"${subject}"</h2>
+    <p class="mb-32">You've practised losing what matters. Now you know what it's worth. Go honour it.</p>
+
+    <div class="action-box amber mb-32">
+      <div class="label" style="color:var(--amber);margin-bottom:8px">Your Commitment</div>
+      <div class="action-text">${answers[4] || ''}</div>
+    </div>
+
+    <h3 class="mb-16" style="color:var(--dim)">Full Reflection</h3>
+    ${reflections}
+    <div class="divider"></div>`;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   HISTORY
+───────────────────────────────────────────────────────────── */
+function renderHistory() {
+  const h    = getHistory();
+  const list = document.getElementById('history-list');
+
+  if (!h.length) {
+    list.innerHTML = `<p style="text-align:center;color:var(--muted);margin-top:48px">No sessions yet. Complete one of the tools to see it here.</p>`;
+    return;
+  }
+
+  list.innerHTML = h.map((s, i) => {
+    const d = new Date(s.date).toLocaleDateString('en-US', {
+      weekday:'short', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'
+    });
+    if (s.type === 'gap') {
+      return `<div class="history-item" onclick="viewGap(${i})">
+        <div class="history-date">${d}</div>
+        <div class="history-type">🧭 Gap Analyzer — Score: ${s.result?.score ?? '?'}/100 · ${s.result?.score_label ?? ''}</div>
+      </div>`;
+    }
+    return `<div class="history-item" onclick="viewPM(${i})">
+      <div class="history-date">${d}</div>
+      <div class="history-type">🔥 Pre-Mortem — "${s.subject}"</div>
+    </div>`;
+  }).join('');
+}
+
+function viewGap(i) {
+  renderGapResult(getHistory()[i].result);
+  go('s-gap-result');
+}
+
+function viewPM(i) {
+  const s = getHistory()[i];
+  renderPMResult(s.subject, s.answers);
+  go('s-pm-result');
+}
+
+/* ─────────────────────────────────────────────────────────────
+   UTILS
+───────────────────────────────────────────────────────────── */
+function shake(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.borderColor = 'var(--red)';
+  el.style.animation   = 'none';
+  void el.offsetWidth;
+  el.style.animation   = '';
+  setTimeout(() => { el.style.borderColor = ''; }, 1200);
+}
+</script>
+</body>
+</html>
